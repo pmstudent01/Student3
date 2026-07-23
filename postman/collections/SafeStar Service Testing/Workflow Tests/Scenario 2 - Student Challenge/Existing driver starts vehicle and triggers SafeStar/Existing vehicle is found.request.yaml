@@ -1,5 +1,4 @@
 $kind: http-request
-name: Existing vehicle is found
 url: "{{baseUrl}}/vehicle/:id"
 method: GET
 pathVariables:
@@ -7,19 +6,33 @@ pathVariables:
 auth:
   type: jwt
   credentials:
-    isSecretBase64Encoded: true
-    secret: "{{jwtSecret}}"
     algorithm: HS256
-    payload: "{}"
+    secret: "{{jwtSecret}}"
+    isSecretBase64Encoded: true
     addTokenTo: header
-    headerPrefix: Bearer
+    payload: "{}"
     queryParamKey: token
     header: "{}"
+    headerPrefix: Bearer
 scripts:
   - type: afterResponse
     code: |-
+      function isValidVIN(vin) {
+          const validVINRegex = /^[A-HJ-NPR-Z0-9]{17}$/i;
+          return validVINRegex.test(vin);
+      }
+
+      const qa_workshop_package = {
+          isValidVIN: isValidVIN
+      };
+
       pm.test("Status code is 200", function () {
           pm.response.to.have.status(200);
+      });
+
+      pm.test("VIN is valid", function () {
+          var jsonData = pm.response.json();
+          pm.expect(qa_workshop_package.isValidVIN(jsonData.vehicle.vin)).to.be.true;
       });
     language: text/javascript
 order: 2000

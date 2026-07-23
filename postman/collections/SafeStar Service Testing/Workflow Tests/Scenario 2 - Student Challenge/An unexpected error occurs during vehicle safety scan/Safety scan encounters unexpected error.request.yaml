@@ -1,5 +1,4 @@
 $kind: http-request
-name: Safety scan encounters unexpected error
 url: "{{baseUrl}}/run"
 method: POST
 headers:
@@ -18,12 +17,12 @@ body:
 auth:
   type: jwt
   credentials:
-    isSecretBase64Encoded: true
-    secret: "{{jwtSecret}}"
     algorithm: HS256
-    payload: "{}"
+    secret: "{{jwtSecret}}"
+    isSecretBase64Encoded: true
     addTokenTo: header
-    headerPrefix: Bearer
+    payload: "{}"
     queryParamKey: token
     header: "{}"
+    headerPrefix: Bearer
 order: 1000
